@@ -68,3 +68,20 @@ test("calls onAmountSatChange with null when amount is cleared", async () => {
 
   await waitFor(() => expect(onAmountSatChange).toHaveBeenLastCalledWith(null));
 });
+
+test("calls onAmountSatChange with the sats amount when the price loads after the amount was entered", async () => {
+  let resolvePriceHttpResponse: (priceHttpResponse: Response) => void = () => {};
+  vi.spyOn(globalThis, "fetch").mockImplementation(() => new Promise((resolve) => {
+    resolvePriceHttpResponse = resolve;
+  }));
+  const onAmountSatChange = vi.fn();
+  render(<CurrencyInput onAmountSatChange={onAmountSatChange} />);
+
+  fireEvent.change(screen.getByRole("spinbutton"), { target: { value: "1" } });
+  expect(onAmountSatChange).toHaveBeenLastCalledWith(null);
+
+  resolvePriceHttpResponse(createBitcoinPriceHttpResponse());
+
+  expect(await screen.findByText(/1,000/)).toBeInTheDocument();
+  await waitFor(() => expect(onAmountSatChange).toHaveBeenLastCalledWith(1_000));
+});

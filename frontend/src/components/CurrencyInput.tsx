@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import { usePrice, type BitcoinPrice } from "../hooks/usePrice";
 
@@ -27,17 +27,11 @@ export function CurrencyInput({ onAmountSatChange, placeholder = "0.00" }: Curre
   const [fiatCurrency, setFiatCurrency] = useState<FiatCurrency>("usd");
   const [fiatAmountText, setFiatAmountText] = useState("");
 
-  function updateFiatAmount(nextFiatAmountText: string) {
-    setFiatAmountText(nextFiatAmountText);
-    onAmountSatChange(convertFiatAmountTextToSat(nextFiatAmountText, fiatCurrency, bitcoinPrice));
-  }
-
-  function updateFiatCurrency(nextFiatCurrency: FiatCurrency) {
-    setFiatCurrency(nextFiatCurrency);
-    onAmountSatChange(convertFiatAmountTextToSat(fiatAmountText, nextFiatCurrency, bitcoinPrice));
-  }
-
   const amountSat = convertFiatAmountTextToSat(fiatAmountText, fiatCurrency, bitcoinPrice);
+
+  useEffect(() => {
+    onAmountSatChange(amountSat);
+  }, [amountSat, onAmountSatChange]);
 
   return (
     <div className="flex flex-col gap-1">
@@ -45,7 +39,7 @@ export function CurrencyInput({ onAmountSatChange, placeholder = "0.00" }: Curre
       <div className="flex gap-2">
         <select
           value={fiatCurrency}
-          onChange={(fiatCurrencySelectChange) => updateFiatCurrency(fiatCurrencySelectChange.target.value as FiatCurrency)}
+          onChange={(fiatCurrencySelectChange) => setFiatCurrency(fiatCurrencySelectChange.target.value as FiatCurrency)}
           className="bg-neutral-700 text-white rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-green-500"
         >
           <option value="usd">USD</option>
@@ -54,7 +48,7 @@ export function CurrencyInput({ onAmountSatChange, placeholder = "0.00" }: Curre
         <input
           type="number"
           value={fiatAmountText}
-          onChange={(fiatAmountInputChange) => updateFiatAmount(fiatAmountInputChange.target.value)}
+          onChange={(fiatAmountInputChange) => setFiatAmountText(fiatAmountInputChange.target.value)}
           placeholder={placeholder}
           min={0}
           step="0.01"
